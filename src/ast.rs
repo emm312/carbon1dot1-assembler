@@ -1,5 +1,7 @@
 use std::fmt::Display;
 
+use crate::util::{format_lower_pc, format_upper_pc};
+
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Opcode {
@@ -37,7 +39,7 @@ pub enum Opcode {
 }
 
 #[repr(u8)]
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Condition {
     Jmp,
     Even,
@@ -49,22 +51,23 @@ pub enum Condition {
     Lteq,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Operand {
-    Immediate(u8),
+    Immediate8(u8),
+    Immediate16(u16), // todo: brc should use 2 immediate8 instead
     Condition(Condition),
     Label(String),
     Register(u8),
     Address(u8),
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Instruction {
     pub opcode: Opcode,
     pub operands: Vec<Operand>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum FuncBody {
     Instruction(Instruction),
     Label(String),
@@ -90,6 +93,10 @@ impl Display for Opcode {
 
 impl Display for Instruction {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if self.operands.len() == 0 {
+            return write!(f, "{}", self.opcode);
+        }
+
         write!(
             f,
             "{} {}",
@@ -108,7 +115,8 @@ impl Display for Operand {
         match self {
             Operand::Address(a) => write!(f, "${a}"),
             Operand::Condition(cond) => write!(f, "{cond}"),
-            Operand::Immediate(i) => write!(f, "{:#x}", i),
+            Operand::Immediate8(i) => write!(f, "{:#x}", i),
+            Operand::Immediate16(i) => write!(f, "{:#X} {:#X}", i >> 7, i & 0x7F),
             Operand::Register(r) => write!(f, "r{r}"),
             Operand::Label(l) => write!(f, "{l}"),
         }

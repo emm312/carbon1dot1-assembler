@@ -1,0 +1,22 @@
+0000: pld $0
+0001: rst r1
+0002: pst $0
+0003: lim r0 0x1
+0005: cmp r1
+0006: brc eq 0x20
+0009: lim r0 0x0
+000B: cmp r1
+000C: brc even 0x19
+000F: rld r1
+0010: rst r2
+0011: adr r2
+0012: adr r2
+0013: inc r2
+0014: rld r2
+0015: rst r1
+0016: brc jmp 0x2
+0019: rld r1
+001A: bsr 0x1
+001B: rst r1
+001C: brc jmp 0x2
+001F: hlt
